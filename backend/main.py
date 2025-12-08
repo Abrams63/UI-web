@@ -15,13 +15,27 @@ from backend.oauth2 import router as oauth2_router
 from backend.email_service import EmailService, EmailData
 from backend.search_service import SearchService
 from backend.recaptcha_service import recaptcha_service
-from backend.monitoring import monitoring_service, MonitoringMiddleware
+from backend.monitoring import MonitoringService, MonitoringMiddleware
+# Initialize monitoring_service as None to avoid asyncio issues during import
+monitoring_service = None
 
 # Create FastAPI app with monitoring middleware
 app = FastAPI(title="Secure API with JWT Auth and RBAC", version="1.0.0")
 
 # Add monitoring middleware
 app.add_middleware(MonitoringMiddleware)
+
+# Инициализируем сервис мониторинга при создании приложения
+from backend.monitoring import MonitoringService
+monitoring_service = MonitoringService(auto_start_metrics_collection=True)
+app.state.monitoring_service = monitoring_service
+
+# Initialize monitoring service on startup
+@app.on_event("startup")
+async def startup_event():
+    global monitoring_service
+    # Убедимся, что сервис мониторинга запущен
+    monitoring_service = app.state.monitoring_service
 
 # Include OAuth2 routes
 app.include_router(oauth2_router)

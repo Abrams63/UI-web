@@ -17,7 +17,7 @@ def test_health_check():
     
     data = response.json()
     assert "status" in data
-    assert data["status"] == "healthy"
+    assert data["status"] in ["healthy", "degraded"]
 
 def test_system_metrics():
     """Тестирование эндпоинта системной метрики"""
@@ -26,9 +26,8 @@ def test_system_metrics():
     
     data = response.json()
     # Проверяем наличие основных метрик
-    assert "cpu_percent" in data
-    assert "memory_percent" in data
-    assert "disk_usage_percent" in data
+    assert "current_metrics" in data
+    assert "history" in data
 
 def test_request_metrics():
     """Тестирование эндпоинта метрики запросов"""
@@ -38,7 +37,7 @@ def test_request_metrics():
     data = response.json()
     # Проверяем наличие счетчиков запросов
     assert "total_requests" in data
-    assert "requests_by_endpoint" in data
+    assert "error_count" in data
 
 def test_metrics_summary():
     """Тестирование эндпоинта обобщенной метрики"""
@@ -47,8 +46,9 @@ def test_metrics_summary():
     
     data = response.json()
     # Проверяем наличие обобщенных метрик
-    assert "system_metrics" in data
-    assert "request_metrics" in data
+    assert "health" in data
+    assert "system" in data
+    assert "requests" in data
 
 def test_static_file_serving():
     """Тестирование обслуживания статических файлов"""

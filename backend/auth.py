@@ -59,7 +59,9 @@ def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
 def get_password_hash(password):
-    return pwd_context.hash(password)
+    # Ограничиваем длину пароля до 72 байт, как того требует bcrypt
+    truncated_password = password[:72] if len(password) > 72 else password
+    return pwd_context.hash(truncated_password)
 
 def get_user(username: str) -> Optional[UserInDB]:
     return fake_users_db.get(username)

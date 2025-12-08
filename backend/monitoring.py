@@ -90,15 +90,17 @@ class MonitoringMiddleware:
         await self.app(scope, receive, send_wrapper)
 
 class MonitoringService:
-    def __init__(self):
+    def __init__(self, auto_start_metrics_collection=False):
         self.start_time = time.time()
         self.request_count = 0
         self.error_count = 0
         self.system_metrics_history = []
         self.request_metrics_history = []
+        self.auto_start_metrics_collection = auto_start_metrics_collection
         
-        # Start background system metrics collection
-        asyncio.create_task(self.collect_system_metrics())
+        # Start background system metrics collection if requested
+        if auto_start_metrics_collection:
+            asyncio.create_task(self.collect_system_metrics())
     
     async def collect_system_metrics(self):
         """Background task to collect system metrics"""
@@ -205,4 +207,5 @@ class MonitoringService:
         }
 
 # Create a global monitoring service instance
-monitoring_service = MonitoringService()
+# Initialize monitoring_service as None to avoid asyncio issues during import
+monitoring_service = None
